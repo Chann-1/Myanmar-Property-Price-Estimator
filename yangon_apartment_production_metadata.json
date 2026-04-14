@@ -1,0 +1,49 @@
+{
+    "production_features": [
+        "Township",
+        "township_group",
+        "cbd_miles",
+        "main_area_minutes",
+        "security",
+        "size_ft2",
+        "year_built",
+        "building_age",
+        "bedrooms",
+        "bathrooms",
+        "floor_level",
+        "elevator",
+        "size_per_bedroom",
+        "size_band"
+    ],
+    "production_numeric_features": [
+        "cbd_miles",
+        "main_area_minutes",
+        "size_ft2",
+        "year_built",
+        "building_age",
+        "bedrooms",
+        "bathrooms",
+        "floor_level",
+        "elevator",
+        "size_per_bedroom"
+    ],
+    "production_categorical_features": [
+        "Township",
+        "township_group",
+        "security",
+        "size_band"
+    ],
+    "normal_band_pct": 21.93955454719603,
+    "high_end_band_pct": 30.0,
+    "high_end_size_threshold": 1250.0,
+    "high_end_price_psf_threshold": 446441.94756554306,
+    "top_townships": [
+        "San Chaung",
+        "Kyi Myint Dine",
+        "Hlaing",
+        "Thar Kay Ta",
+        "Bahan"
+    ],
+    "city": "Yangon",
+    "property_type": "Apartment"
+}

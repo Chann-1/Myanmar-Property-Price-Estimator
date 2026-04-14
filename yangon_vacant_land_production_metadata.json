@@ -1,0 +1,42 @@
+{
+    "production_features": [
+        "Township",
+        "township_group",
+        "cbd_miles",
+        "road_width_ft",
+        "road_class",
+        "main_area_minutes",
+        "land_price_sqft",
+        "grant_status",
+        "plot_sqft",
+        "plot_band"
+    ],
+    "production_numeric_features": [
+        "cbd_miles",
+        "road_width_ft",
+        "main_area_minutes",
+        "land_price_sqft",
+        "plot_sqft"
+    ],
+    "production_categorical_features": [
+        "Township",
+        "township_group",
+        "road_class",
+        "grant_status",
+        "plot_band"
+    ],
+    "normal_band_pct": 13.723848004313744,
+    "high_end_band_pct": 30.0,
+    "high_end_land_price_threshold": 658333.3333200002,
+    "high_end_plot_threshold": 7120.00000000001,
+    "top_townships": [
+        "North Okkala Pa",
+        "Min Galar Don",
+        "Bahan",
+        "Hlaing Thar Yar",
+        "Hlaing",
+        "Thar Kay Ta"
+    ],
+    "city": "Yangon",
+    "property_type": "Vacant Land"
+}

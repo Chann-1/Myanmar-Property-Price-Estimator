@@ -1,0 +1,44 @@
+{
+    "production_features": [
+        "Township",
+        "township_group",
+        "cbd_miles",
+        "road_width_ft",
+        "road_class",
+        "main_area_minutes",
+        "land_price_sqft",
+        "grant_status",
+        "plot_sqft",
+        "plot_band"
+    ],
+    "production_numeric_features": [
+        "cbd_miles",
+        "road_width_ft",
+        "main_area_minutes",
+        "land_price_sqft",
+        "plot_sqft"
+    ],
+    "production_categorical_features": [
+        "Township",
+        "township_group",
+        "road_class",
+        "grant_status",
+        "plot_band"
+    ],
+    "normal_band_pct": 6.492514076855347,
+    "high_end_band_pct": 25.0,
+    "high_end_land_price_threshold": 129629.6296,
+    "high_end_plot_threshold": 4000.0,
+    "top_townships": [
+        "Htone Bo",
+        "Anee Sakhan",
+        "Aung Chan Thar",
+        "Yay Chan Oh",
+        "Doe Kwin",
+        "Kone Baw",
+        "Sin Goung Lay",
+        "Ywar Thit Kalay"
+    ],
+    "city": "Pyin Oo Lwin",
+    "property_type": "Vacant Land"
+}
