@@ -137,6 +137,28 @@ MODEL_REGISTRY = {
         "meta": "pyinoolwin_vacant_land_production_metadata.json",
     },
 }
+# =========================================================
+# APRIL 2026 VALIDATION FACTORS
+# =========================================================
+VALIDATION_FACTOR_REGISTRY = {
+    ("Yangon", "Landed House"): 1.0842,
+    ("Yangon", "Apartment"): 1.2121,
+    ("Yangon", "Vacant Land"): 1.2557,
+    ("Mandalay", "Landed House"): 1.0496,
+    ("Mandalay", "Vacant Land"): 0.9297,
+    ("Pyin Oo Lwin", "Landed House"): 0.9623,
+    ("Pyin Oo Lwin", "Vacant Land"): 0.9987,
+}
+
+VALIDATION_NOTE_REGISTRY = {
+    ("Yangon", "Landed House"): "April 2026 validation: mild upward drift",
+    ("Yangon", "Apartment"): "April 2026 validation: strong upward drift",
+    ("Yangon", "Vacant Land"): "April 2026 validation: strongest upward drift",
+    ("Mandalay", "Landed House"): "April 2026 validation: mild upward drift",
+    ("Mandalay", "Vacant Land"): "April 2026 validation: slight downward drift",
+    ("Pyin Oo Lwin", "Landed House"): "April 2026 validation: slight downward drift",
+    ("Pyin Oo Lwin", "Vacant Land"): "April 2026 validation: near-zero drift",
+}
 
 PROPERTY_OPTIONS = {
     "Yangon": ["Landed House", "Apartment", "Vacant Land"],
@@ -319,10 +341,27 @@ def estimate_price(model, meta, row_dict):
     low_price = base_price * (1 - band_pct / 100)
     high_price = base_price * (1 + band_pct / 100)
 
+    validation_factor = get_validation_factor(
+        meta.get("city", ""),
+        meta.get("property_type", "")
+    )
+
+    adjusted_price = base_price * validation_factor
+    adjusted_low_price = low_price * validation_factor
+    adjusted_high_price = high_price * validation_factor
+
     return {
         "base_price": base_price,
         "low_price": low_price,
         "high_price": high_price,
+        "adjusted_price": adjusted_price,
+        "adjusted_low_price": adjusted_low_price,
+        "adjusted_high_price": adjusted_high_price,
+        "validation_factor": validation_factor,
+        "validation_note": get_validation_note(
+            meta.get("city", ""),
+            meta.get("property_type", "")
+        ),
         "band_pct": band_pct,
         "high_end_flag": high_end_flag,
         "input_row": row,
@@ -460,6 +499,12 @@ def render_badge(text: str, kind: str = "blue"):
         "blue": "badge-blue",
     }.get(kind, "badge-blue")
     st.markdown(f'<span class="{class_name}">{text}</span>', unsafe_allow_html=True)
+    
+def get_validation_factor(city: str, property_type: str) -> float:
+    return float(VALIDATION_FACTOR_REGISTRY.get((city, property_type), 1.0))
+
+def get_validation_note(city: str, property_type: str) -> str:
+    return VALIDATION_NOTE_REGISTRY.get((city, property_type), "No validation note available")
 
 @st.cache_data
 def load_lookup_csv(path: str):
@@ -547,12 +592,14 @@ def pretty_land_lookup_source(source_code: str) -> str:
 # HEADER
 # =========================================================
 st.markdown('<div class="main-title">Myanmar Property Price Estimator</div>', unsafe_allow_html=True)
+
 st.markdown(
-    '<div class="sub-title">AI-assisted valuation tool for Yangon, Mandalay, and Pyin Oo Lwin</div>',
+    '<div class="sub-title">Indicative valuation tool for Yangon, Mandalay, and Pyin Oo Lwin based on Sept 2025 model baseline with April 2026 validation adjustment</div>',
     unsafe_allow_html=True
 )
+
 st.markdown(
-    '<div class="small-note">Pre-Launch Version — This tool provides indicative property value estimates using market data and calibrated model logic.</div>',
+    '<div class="small-note">Pre-Launch Version — This tool provides indicative property value estimates based on a Sept 2025 model baseline and April 2026 validation adjustment. It is not a live transaction price.</div>',
     unsafe_allow_html=True
 )
 # =========================================================
@@ -589,6 +636,7 @@ township_options = top_townships if len(top_townships) > 0 else ["Other"]
 # TOP SUMMARY
 # =========================================================
 top1, top2, top3 = st.columns(3)
+
 with top1:
     st.markdown('<div class="card">', unsafe_allow_html=True)
     st.write("**Selected City**")
@@ -603,12 +651,8 @@ with top2:
 
 with top3:
     st.markdown('<div class="card">', unsafe_allow_html=True)
-    if property_type in ["Landed House", "Vacant Land"]:
-        st.write("**Land Rate Mode**")
-        st.write("Auto-estimated")
-    else:
-        st.write("**Available Township Options**")
-        st.write(len(township_options))
+    st.write("**April 2026 Validation Factor**")
+    st.write(f"{get_validation_factor(city, property_type):.4f}")
     st.markdown('</div>', unsafe_allow_html=True)
 
 st.markdown('<hr class="soft">', unsafe_allow_html=True)
@@ -681,15 +725,25 @@ if property_type == "Landed House":
 
         r1, r2, r3 = st.columns(3)
         with r1:
-            render_metric_card("Base Price", f"{result['base_price']:,.0f} MMK", "Central estimate")
+            render_metric_card("Model Baseline Estimate", f"{result['base_price']:,.0f} MMK", "Sept 2025 model baseline")
         with r2:
-            render_metric_card("Low Price", f"{result['low_price']:,.0f} MMK", "Lower bound")
+            render_metric_card("Baseline Lower Range", f"{result['low_price']:,.0f} MMK", "Indicative lower bound")
         with r3:
-            render_metric_card("High Price", f"{result['high_price']:,.0f} MMK", "Upper bound")
+            render_metric_card("Baseline Upper Range", f"{result['high_price']:,.0f} MMK", "Indicative upper bound")
 
         st.markdown("<br>", unsafe_allow_html=True)
 
-        i1, i2, i3 = st.columns([1, 1, 1.4])
+        r4, r5, r6 = st.columns(3)
+        with r4:
+            render_metric_card("Adjusted Estimate", f"{result['adjusted_price']:,.0f} MMK", "April 2026 validation adjusted")
+        with r5:
+            render_metric_card("Adjusted Lower Range", f"{result['adjusted_low_price']:,.0f} MMK", "Adjusted lower bound")
+        with r6:
+            render_metric_card("Adjusted Upper Range", f"{result['adjusted_high_price']:,.0f} MMK", "Adjusted upper bound")
+
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        i1, i2, i3, i4 = st.columns([1, 1, 1.4, 1.2])
         with i1:
             render_badge(f"Estimated Range: ±{result['band_pct']:.2f}%", "blue")
         with i2:
@@ -698,10 +752,17 @@ if property_type == "Landed House":
             else:
                 render_badge("Standard Property Range", "yellow")
         with i3:
-                render_badge(
-                    f"Land Rate: {estimated_land_price_sqft:,.0f} MMK/sqft ({pretty_land_lookup_source(land_lookup_source)})",
-                    "blue"
-                )
+            render_badge(
+                f"Land Rate: {estimated_land_price_sqft:,.0f} MMK/sqft ({pretty_land_lookup_source(land_lookup_source)})",
+                "blue"
+            )
+        with i4:
+            render_badge(f"Validation Factor: {result['validation_factor']:.4f}", "blue")
+
+        st.markdown(
+            f"<div class='small-note'>{result['validation_note']}. This tool provides an indicative valuation baseline, not a live transaction price.</div>",
+            unsafe_allow_html=True
+        )
 
         with st.expander("Model Inputs Used"):
             display_row = result["input_row"].copy()
@@ -757,15 +818,25 @@ elif property_type == "Apartment":
 
         r1, r2, r3 = st.columns(3)
         with r1:
-            render_metric_card("Base Price", f"{result['base_price']:,.0f} MMK", "Central estimate")
+            render_metric_card("Model Baseline Estimate", f"{result['base_price']:,.0f} MMK", "Sept 2025 model baseline")
         with r2:
-            render_metric_card("Low Price", f"{result['low_price']:,.0f} MMK", "Lower bound")
+            render_metric_card("Baseline Lower Range", f"{result['low_price']:,.0f} MMK", "Indicative lower bound")
         with r3:
-            render_metric_card("High Price", f"{result['high_price']:,.0f} MMK", "Upper bound")
+            render_metric_card("Baseline Upper Range", f"{result['high_price']:,.0f} MMK", "Indicative upper bound")
 
         st.markdown("<br>", unsafe_allow_html=True)
 
-        i1, i2 = st.columns([1, 1])
+        r4, r5, r6 = st.columns(3)
+        with r4:
+            render_metric_card("Adjusted Estimate", f"{result['adjusted_price']:,.0f} MMK", "April 2026 validation adjusted")
+        with r5:
+            render_metric_card("Adjusted Lower Range", f"{result['adjusted_low_price']:,.0f} MMK", "Adjusted lower bound")
+        with r6:
+            render_metric_card("Adjusted Upper Range", f"{result['adjusted_high_price']:,.0f} MMK", "Adjusted upper bound")
+
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        i1, i2, i3 = st.columns([1, 1, 1.2])
         with i1:
             render_badge(f"Estimated Range: ±{result['band_pct']:.2f}%", "blue")
         with i2:
@@ -773,6 +844,13 @@ elif property_type == "Apartment":
                 render_badge("Premium Property Range", "green")
             else:
                 render_badge("Standard Property Range", "yellow")
+        with i3:
+            render_badge(f"Validation Factor: {result['validation_factor']:.4f}", "blue")
+
+        st.markdown(
+            f"<div class='small-note'>{result['validation_note']}. This tool provides an indicative valuation baseline, not a live transaction price.</div>",
+            unsafe_allow_html=True
+        )
 
         with st.expander("Model Inputs Used"):
             display_row = result["input_row"].copy()
@@ -823,15 +901,25 @@ elif property_type == "Vacant Land":
 
         r1, r2, r3 = st.columns(3)
         with r1:
-            render_metric_card("Base Price", f"{result['base_price']:,.0f} MMK", "Central estimate")
+            render_metric_card("Model Baseline Estimate", f"{result['base_price']:,.0f} MMK", "Sept 2025 model baseline")
         with r2:
-            render_metric_card("Low Price", f"{result['low_price']:,.0f} MMK", "Lower bound")
+            render_metric_card("Baseline Lower Range", f"{result['low_price']:,.0f} MMK", "Indicative lower bound")
         with r3:
-            render_metric_card("High Price", f"{result['high_price']:,.0f} MMK", "Upper bound")
+            render_metric_card("Baseline Upper Range", f"{result['high_price']:,.0f} MMK", "Indicative upper bound")
 
         st.markdown("<br>", unsafe_allow_html=True)
 
-        i1, i2, i3 = st.columns([1, 1, 1.4])
+        r4, r5, r6 = st.columns(3)
+        with r4:
+            render_metric_card("Adjusted Estimate", f"{result['adjusted_price']:,.0f} MMK", "April 2026 validation adjusted")
+        with r5:
+            render_metric_card("Adjusted Lower Range", f"{result['adjusted_low_price']:,.0f} MMK", "Adjusted lower bound")
+        with r6:
+            render_metric_card("Adjusted Upper Range", f"{result['adjusted_high_price']:,.0f} MMK", "Adjusted upper bound")
+
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        i1, i2, i3, i4 = st.columns([1, 1, 1.4, 1.2])
         with i1:
             render_badge(f"Estimated Range: ±{result['band_pct']:.2f}%", "blue")
         with i2:
@@ -843,11 +931,16 @@ elif property_type == "Vacant Land":
             render_badge(
                 f"Land Rate: {estimated_land_price_sqft:,.0f} MMK/sqft ({pretty_land_lookup_source(land_lookup_source)})",
                 "blue"
-                )
+            )
+        with i4:
+            render_badge(f"Validation Factor: {result['validation_factor']:.4f}", "blue")
+
+        st.markdown('<hr class="soft">', unsafe_allow_html=True)
         st.markdown(
-            '<div class="small-note">Land rate is automatically estimated from local market patterns using township, grant status, road width, and plot size.</div>',
+            '<div class="small-note">Built for multi-city indicative property valuation using tuned production models and April 2026 validation adjustments.</div>',
             unsafe_allow_html=True
         )
+        
         with st.expander("Model Inputs Used"):
             display_row = result["input_row"].copy()
             if "land_price_sqft" in display_row.columns:
